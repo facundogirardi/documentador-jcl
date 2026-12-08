@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m compileall -q .
+      - name: Documenta el JCL de ejemplo
+        run: |
+          rm -f jcl/ejemplo.md
+          python documentador.py jcl
+          test -s jcl/ejemplo.md
+          grep -q '#' jcl/ejemplo.md
