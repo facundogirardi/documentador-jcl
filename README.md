@@ -9,6 +9,11 @@ Por cada archivo `.jcl` de una carpeta genera un `.md` con el mismo nombre, que 
 * Los **comentarios** (`//*`) que preceden a cada paso
 * Una tabla con los **datasets** (`DD`) de cada paso
 
+## Objetivo
+
+- Generar en segundos la **documentación de los jobs JCL** de un sistema mainframe, que casi nunca está al día.
+- No necesita instalar nada: es un solo script de Python sin dependencias externas.
+
 ## Requisitos
 
 * Python 3.8 o superior
@@ -39,7 +44,26 @@ PROGRAM_DESCRIPTIONS = {
 }
 ```
 
+## Flujo de trabajo con Git
+
+- `main` es la rama estable: siempre compila y pasa los tests.
+- Cada cambio se hace en una rama corta que sale de `main`, con un prefijo según el tipo: `feat/`, `fix/`, `docs/` o `chore/`.
+- Los commits son chicos y describen qué cambia y por qué (por ejemplo, `fix: redondeo de importes negativos`).
+- Se abre un Pull Request contra `main`. GitHub Actions corre compilación con varias versiones de Python y una corrida del documentador sobre los JCL de ejemplo. Se mergea solo con el CI en verde.
+
+```bash
+git switch main && git pull
+git switch -c feat/mi-cambio
+# cambios + tests; antes de subir, lo mismo que corre el CI:
+python -m compileall -q .
+python documentador.py jcl
+git add -A && git commit -m "feat: descripción del cambio"
+git push -u origin feat/mi-cambio
+gh pr create --fill
+```
+
 <!-- portfolio:start -->
+
 ---
 
 ### Más proyectos
